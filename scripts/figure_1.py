@@ -1,5 +1,5 @@
 """
-The heat example and Figure 1 of the paper.
+The small example of the introduction and Figure 1 of the paper.
 
 Run from the project folder:   python scripts/figure_1.py       (a few seconds)
 It writes images/note_figure1.pdf, images/note_figure1.png and data/note_figure1.csv.
@@ -8,12 +8,12 @@ It writes images/note_figure1.pdf, images/note_figure1.png and data/note_figure1
 # ===========================================================================
 # HOW TO READ THIS FILE
 # Every line of code has its explanation directly ABOVE it.
-# Names: A the heat operator, b the data, a = alpha, s = sqrt(a),
-#        X the inputs of the k products, Y = A X their results.
+# The example: one product (1,0,0) -> (1,0,0), data b = (1,1,0), alpha = 1.
+# Names: B a matrix with this product, x its Tikhonov solution, r = b - B x its residual.
 # ===========================================================================
 
 # PART 1: tools
-# csv writes tables, pathlib builds file paths.
+# csv writes tables.
 import csv
 # Path finds the project folder from the place of this file.
 from pathlib import Path
@@ -29,223 +29,187 @@ import matplotlib.pyplot as plt
 # The project folder is one level above the folder "scripts".
 root = Path(__file__).resolve().parent.parent
 # A random number generator with a fixed start, so every run gives the same.
-rng = np.random.default_rng(2026)
+rng = np.random.default_rng(1)
 # A short name for the length of a vector.
 norm = np.linalg.norm
 
 
-# The two guarantees and the two centers, for products X -> Y.
-def guarantees(X, Y, b, a):
-    # The square root of alpha.
-    s = np.sqrt(a)
-    # The least-squares problem with REAL coefficients: smallest |b - Y y|^2 + a |X y|^2.
-    big, rhs = np.vstack([Y, s * X]), np.append(b, np.zeros(len(X)))
-    # Its solution.
-    y = np.linalg.lstsq(big, rhs, rcond=None)[0]
-    # The same problem with COMPLEX coefficients: smallest |b - (Y + i s X) z|.
-    Z = Y + 1j * s * X
-    # Its solution.
-    z = np.linalg.lstsq(Z, b.astype(complex), rcond=None)[0]
-    # Theorem 1: the radius and the center.
-    general = norm(rhs - big @ y) / (2 * s), X @ y / 2
-    # Theorem 2: the radius and the center (valid because 2k < n here).
-    symmetric = norm(b - Z @ z) / (2 * s), X @ z.real / 2 - Y @ z.imag / (2 * s)
-    # Return both.
-    return general, symmetric
+# A function that prints PASS or FAIL for one claim, and stops if it is false.
+def check(claim, true):
+    # Print the verdict, then the claim.
+    print(f"  {'PASS' if true else 'FAIL'}  {claim}")
+    # Stop at once if the claim is false.
+    assert true
 
 
-# k Krylov inputs: b, A b, A^2 b, ... made orthonormal step by step (Lanczos).
-def krylov(A, b, k):
-    # The first input is b with length 1.
-    Q = [b / norm(b)]
-    # k - 1 more inputs.
-    for _ in range(k - 1):
-        # One product with A.
-        w = A @ Q[-1]
-        # Remove all earlier directions, twice, against rounding.
-        for q in Q + Q:
-            # Subtract the part along q.
-            w = w - q * (q @ w)
-        # The next input with length 1.
-        Q.append(w / norm(w))
-    # The inputs as columns.
-    return np.array(Q).T
+# PART 2: the example
+# The data.
+b = np.array([1.0, 1, 0])
+# The input, which is also its result: B e1 = e1.
+e1 = np.array([1.0, 0, 0])
+# Theorem 1: center and radius for any matrix.
+center_any, radius_any = np.array([0.25, 0, 0]), np.sqrt(6) / 4
+# Theorem 2: center and radius for symmetric matrices.
+center_sym, radius_sym = np.array([0.5, 0, 0]), 0.5
 
 
-# PART 2: the problem
-# The number of grid points.
-n = 200
-# The second difference matrix, scaled for a rod of length 1.
-K = (n + 1) ** 2 * (2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1))
-# Its eigenvalues and eigenvectors (the sines, the smoothest first).
-lam, V = np.linalg.eigh(K)
-# The heat operator after the time 0.005. It is symmetric, with eigenvalues between 0 and 1.
-A = V @ np.diag(np.exp(-0.005 * lam)) @ V.T
-# Remove tiny rounding differences between A and its transpose.
-A = (A + A.T) / 2
-# The grid points.
-t = np.arange(1, n + 1) / (n + 1)
-# The true start temperature: two bumps.
-start = np.exp(-100 * (t - 0.3) ** 2) + 0.5 * np.exp(-200 * (t - 0.7) ** 2)
-# The smoothing number alpha.
-a = 1e-4
+# The Tikhonov solution of a matrix B for alpha = 1.
+def solution(B):
+    # Solve (B^T B + I) x = B^T b.
+    return np.linalg.solve(B.T @ B + np.eye(3), B.T @ b)
 
 
-# Data with a random error of 1 percent.
-def noisy_data():
-    # A random vector.
-    e = rng.normal(size=n)
-    # The exact data plus the error, scaled to 1 percent.
-    return A @ start + 0.01 * norm(A @ start) * e / norm(e)
+# Any matrix with the product e1 -> e1: the first column is e1, the 3 x 2 block C is free.
+def any_matrix(C):
+    # Put the columns next to each other.
+    return np.column_stack([e1, C])
 
 
-# The data for the figure.
-b = noisy_data()
-# The Tikhonov solution with the full operator, and its length.
-x_true = np.linalg.solve(A.T @ A + a * np.eye(n), A.T @ b)
-# All numbers are divided by this length.
-size = norm(x_true)
+# A symmetric matrix with the product e1 -> e1: 1 in the corner, a free symmetric 2 x 2 block S.
+def symmetric_matrix(S):
+    # Start with zeros.
+    B = np.zeros((3, 3))
+    # The corner and the block.
+    B[0, 0], B[1:, 1:] = 1, S
+    # Return the matrix.
+    return B
 
-# PART 3: the numbers for the figure
-# The numbers of products.
-ks = range(1, 13)
-# The names of the three kinds of inputs.
-kinds = ["Random inputs", "Smooth inputs (sines)", "Krylov inputs (start from b)"]
-# The table: one list of rows for each kind.
-table = {kind: [] for kind in kinds}
-# Every number of products.
-for k in ks:
-    # Random inputs: 50 draws. The two others: one choice.
-    choices = [[rng.normal(size=(n, k)) for _ in range(50)], [V[:, :k]], [krylov(A, b, k)]]
-    # Every kind of input.
-    for kind, inputs in zip(kinds, choices):
-        # One row per draw.
-        rows = []
-        # Every draw.
-        for X in inputs:
-            # The guarantees and centers.
-            (R1, c1), (R2, c2) = guarantees(X, A @ X, b, a)
-            # In percent: guarantee 1, guarantee 2, real error of center 1, real error of center 2.
-            rows.append([100 * R1 / size, 100 * R2 / size, 100 * norm(c1 - x_true) / size, 100 * norm(c2 - x_true) / size])
-        # Keep the middle value (median) of the draws.
-        table[kind].append(np.median(rows, axis=0))
 
-# PART 4: print and save the table
-# The head of the printed table.
-print("Percent of the size of the Tikhonov solution. k = number of products.")
-# The columns.
-print("kind of inputs                 k   guarantee any   guarantee symmetric   real error of the symmetric center")
+# The left side of the ellipsoid inequality of the paper: 2 (x1 - 1/4)^2 + x2^2 + x3^2. It must be at most 3/8.
+def ellipsoid(x):
+    # The formula.
+    return 2 * (x[0] - 0.25) ** 2 + x[1] ** 2 + x[2] ** 2
+
+
+# PART 3: checks for any matrix
+# The title of this part.
+print("1. Any matrix with the product (1,0,0) -> (1,0,0)")
+# The largest value of the ellipsoid formula and the largest distance from the center.
+largest, far = 0, 0
+# 20,000 random matrices of very different sizes.
+for _ in range(20000):
+    # The solution of one of them.
+    x = solution(any_matrix(10 ** rng.uniform(-2, 2) * rng.normal(size=(3, 2))))
+    # Keep the largest values.
+    largest, far = max(largest, ellipsoid(x)), max(far, norm(x - center_any))
+# No solution may be outside the ellipsoid.
+check(f"all solutions are in the ellipsoid (largest value {largest:.4f}, limit 0.3750)", largest <= 0.375 + 1e-9)
+# No solution may be outside the ball.
+check(f"all solutions are in the ball (largest distance {far:.4f}, radius {radius_any:.4f})", far <= radius_any + 1e-9)
+# The largest error when we build a matrix for a wanted solution.
+error = 0
+# 2,000 wanted points inside the ellipsoid.
+for _ in range(2000):
+    # A random point of the unit ball: a random direction and a random length.
+    u = rng.normal(size=3)
+    # Give it a length between 0 and 1.
+    u *= rng.uniform() ** (1 / 3) / norm(u)
+    # Stretch the unit ball to the ellipsoid: half-axes sqrt(3)/4 (first direction) and sqrt(6)/4 (the two others).
+    x = np.array([0.25 + np.sqrt(3) / 4 * u[0], np.sqrt(6) / 4 * u[1], np.sqrt(6) / 4 * u[2]])
+    # The part x' = (x2, x3).
+    part = x[1:]
+    # The number r2 - r2^2 that is needed.
+    need = part @ part - x[0] + 2 * x[0] ** 2
+    # The residual r = (x1, r2, 0), with r2 from the quadratic equation r2^2 - r2 + need = 0.
+    r = np.array([x[0], 0.5 + np.sqrt(0.25 - need), 0])
+    # The block C = (b - r - x1 e1) x'^T / |x'|^2.
+    C = np.outer(b - r - x[0] * e1, part) / (part @ part)
+    # The solution of this matrix must be the wanted point.
+    error = max(error, norm(solution(any_matrix(C)) - x))
+# The verdict.
+check("every tested point of the ellipsoid is a solution of a matrix that we can write down", error < 1e-6)
+# The two extreme matrices of the proof of Theorem 1: J = 3/2, v = (0,1,0).
+extreme_any = [solution(any_matrix(np.column_stack([sign * np.sqrt(2 / 3) * b, 0 * b]))) for sign in (1, -1)]
+# They must be opposite points of the ball.
+check("two matrices have solutions at opposite points of the ball: (1/4, +-sqrt(6)/4, 0)", np.allclose(extreme_any, [[0.25, radius_any, 0], [0.25, -radius_any, 0]]))
+
+# PART 4: checks for symmetric matrices
+# The title of this part.
+print("2. Symmetric matrices with the same product")
+# The largest error in the first coordinate and the largest distance from the center.
+first, far = 0, 0
+# 20,000 random symmetric matrices of very different sizes.
+for _ in range(20000):
+    # A random 2 x 2 matrix.
+    S = 10 ** rng.uniform(-2, 2) * rng.normal(size=(2, 2))
+    # The solution for the symmetric matrix with the block S + S^T.
+    x = solution(symmetric_matrix(S + S.T))
+    # Keep the largest values.
+    first, far = max(first, abs(x[0] - 0.5)), max(far, norm(x - center_sym))
+# The first coordinate is always 1/2.
+check("the first coordinate of every solution is 1/2", first < 1e-9)
+# No solution may be outside the ball.
+check(f"all solutions are in the ball (largest distance {far:.4f}, radius {radius_sym:.4f})", far <= radius_sym + 1e-9)
+# The two extreme matrices: diag(1, 1, 0) and diag(1, -1, 0).
+extreme_sym = [solution(np.diag([1.0, sign, 0])) for sign in (1, -1)]
+# They must be opposite points of the ball.
+check("diag(1,1,0) and diag(1,-1,0) have solutions at opposite points: (1/2, +-1/2, 0)", np.allclose(extreme_sym, [[0.5, 0.5, 0], [0.5, -0.5, 0]]))
+# How much smaller the radius is.
+print(f"  the symmetric radius is {100 * (1 - radius_sym / radius_any):.1f} percent smaller")
+
+# PART 5: the points of the figure
+# The figure shows the plane x3 = 0. A matrix whose third column is zero has its solution in this plane.
+points_any = np.array([solution(any_matrix(np.column_stack([10 ** rng.uniform(-0.7, 0.7) * rng.normal(size=3), np.zeros(3)]))) for _ in range(150)])
+# Symmetric matrices diag(1, s, 0) with random s.
+points_sym = np.array([solution(np.diag([1, 10 ** rng.uniform(-1, 1) * rng.choice([-1, 1]), 0])) for _ in range(25)])
 # Open the csv file.
 with open(root / "data" / "note_figure1.csv", "w", newline="") as file:
     # A writer for tables.
     writer = csv.writer(file)
     # The names of the columns.
-    writer.writerow(["inputs", "k", "guarantee_any_percent", "guarantee_symmetric_percent", "real_error_center_any_percent", "real_error_center_symmetric_percent"])
-    # Every kind of input.
-    for kind in kinds:
-        # Every number of products.
-        for k, row in zip(ks, table[kind]):
-            # Save the row with 6 digits.
-            writer.writerow([kind, k] + [f"{value:.6g}" for value in row])
-            # Print a few of the rows.
-            if k in (1, 4, 8, 10, 12):
-                # The numbers with one or two digits after the point.
-                print(f"{kind:28s} {k:3d}   {row[0]:10.1f}   {row[1]:15.2f}   {row[3]:20.2f}")
+    writer.writerow(["matrices", "x1", "x2", "x3"])
+    # Both kinds of matrices.
+    for kind, points in (("any", points_any), ("symmetric", points_sym)):
+        # Every point, with 6 digits. Adding 0.0 turns -0 into 0.
+        writer.writerows([kind] + [f"{value + 0.0:.6g}" for value in x] for x in points)
 
-# PART 5: does the result depend on the random error in b?
-# An empty list.
-many = []
-# 100 new data vectors.
-for _ in range(100):
-    # New data.
-    d = noisy_data()
-    # Its Tikhonov solution.
-    x = np.linalg.solve(A.T @ A + a * np.eye(n), A.T @ d)
-    # Ten Krylov inputs for this data.
-    X = krylov(A, d, 10)
-    # Both guarantees.
-    (R1, _), (R2, _) = guarantees(X, A @ X, d, a)
-    # In percent.
-    many.append([100 * R1 / norm(x), 100 * R2 / norm(x)])
-# The smallest, middle and largest value of each column.
-low, middle, high = np.min(many, axis=0), np.median(many, axis=0), np.max(many, axis=0)
-# Print them.
-print(f"10 Krylov products, 100 data vectors: any matrix {low[0]:.1f} to {high[0]:.1f} (median {middle[0]:.1f}); symmetric {low[1]:.2f} to {high[1]:.2f} (median {middle[1]:.2f})")
-
-# PART 6: would the known limit |A| <= 1 help in Theorem 3?
-# The ten Krylov inputs for the data of the figure.
-X = krylov(A, b, 10)
-# The visible part C = A X X^T (the columns of X are orthonormal).
-C = A @ X @ X.T
-# The eigenvalues d and eigenvectors U of C C^T (tiny negative rounding is set to zero).
-d, U = np.linalg.eigh(C @ C.T)
-# No negative values.
-d = np.maximum(d, 0)
-# The data in these coordinates, and r0 = a (C C^T + a I)^(-1) b.
-r0 = a / (d + a) * (U.T @ b)
-# The eigenvalues of (C C^T + a I)^(-1) and of (I - C C^T)^(-1).
-h_inv, g_inv = 1 / (d + a), 1 / (1 - d)
-# The vector h for a multiplier mu.
-h_of = lambda mu: r0 / (2 * (h_inv + mu * g_inv))
-# The function f(h) = r0^T h - h^T H^(-1) h.
-f = lambda h: r0 @ h - h @ (h_inv * h)
-# The equation q(mu) = 0 of Theorem 3.
-q = lambda mu: f(h_of(mu)) - h_of(mu) @ (g_inv * h_of(mu))
-# Start with the interval from 0 to 1.
-lower, upper = 0.0, 1.0
-# Halve it 60 times.
-for _ in range(60):
-    # The middle.
-    mid = (lower + upper) / 2
-    # Keep the half that holds the root.
-    lower, upper = (mid, upper) if q(mid) < 0 else (lower, mid)
-# The radius of Theorem 3 in percent (if q(0) >= 0 the limit does not help and mu = 0).
-limited = 100 * np.sqrt(f(h_of(upper if q(0) < 0 else 0.0))) / a / size
-# The radius of Theorem 1 in percent.
-plain = 100 * guarantees(X, A @ X, b, a)[0][0] / size
-# Print both.
-print(f"10 Krylov products, any matrix: {plain:.1f} without a limit, {limited:.1f} with the known limit |A| <= 1")
-
-# PART 7: the figure
-# A font that comes with matplotlib, font sizes and thin frames for a printed page.
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 8.5, "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
-# Three plots side by side with the same vertical axis.
-figure, axes = plt.subplots(1, 3, figsize=(7.2, 2.9), sharey=True)
-# The style of each line: column in the table, label, color, marker, size of the marker, line type.
-styles = [(0, "worst case, any matrix", "#0072B2", "o", 7, "-"), (1, "worst case, symmetric matrix", "#C44E00", "s", 3, "-"), (3, "actual error of the symmetric center", "#555555", None, 1, "--")]
-# Every plot.
-for axis, kind, letter in zip(axes, kinds, "abc"):
-    # The numbers of this kind as an array.
-    values = np.array(table[kind])
-    # Every line.
-    for column, label, color, marker, width, line in styles:
-        # Draw it. The large circles are empty, so that the small squares stay visible inside them.
-        axis.plot(ks, values[:, column], color=color, marker=marker, markerfacecolor="white" if marker == "o" else color, linestyle=line, markersize=width, linewidth=1.4, label=label)
-    # A thin line at 100 percent.
-    axis.axhline(100, color="#BBBBBB", linewidth=0.8, zorder=0)
-    # A logarithmic vertical axis.
-    axis.set_yscale("log")
-    # The same limits for all.
-    axis.set_ylim(0.01, 10000)
-    # The marks on the vertical axis.
-    axis.set_yticks([0.01, 0.1, 1, 10, 100, 1000, 10000], ["0.01", "0.1", "1", "10", "100", "1000", "10000"])
-    # No small marks between them.
-    axis.minorticks_off()
-    # The marks on the horizontal axis.
-    axis.set_xticks([1, 4, 8, 12])
-    # The name of the horizontal axis.
-    axis.set_xlabel("number of products $k$")
+# PART 6: the figure
+# Font, font sizes and thin frames for a printed page.
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
+# Two plots side by side with the same axes. The width is the text width of the paper.
+figure, axes = plt.subplots(1, 2, figsize=(5.4, 3.25), sharex=True, sharey=True)
+# Angles for circles and ellipses.
+angle = np.linspace(0, 2 * np.pi, 400)
+# The set of all solutions in plot (a): a filled ellipse with the half-axes sqrt(3)/4 and sqrt(6)/4.
+axes[0].fill(0.25 + np.sqrt(3) / 4 * np.cos(angle), radius_any * np.sin(angle), facecolor="#CFE3F1", edgecolor="#0072B2", linewidth=1, label="all solutions")
+# The set of all solutions in plot (b): seen from the side, the disk is a line.
+axes[1].plot([0.5, 0.5], [-0.5, 0.5], color="#8FBFDD", linewidth=5, solid_capstyle="butt", label="all solutions")
+# What differs between the plots: axis, points, center, radius, extreme points, title, text for the radius.
+plots = [(axes[0], points_any, center_any, radius_any, extreme_any, "(a) Any matrix", r"$R_{\rm gen}=\sqrt{6}/4$"),
+         (axes[1], points_sym, center_sym, radius_sym, extreme_sym, "(b) Symmetric matrices", r"$R_{\rm sym}=1/2$")]
+# Both plots.
+for axis, points, center, radius, extreme, title, text in plots:
+    # The solutions of the random matrices.
+    axis.plot(points[:, 0], points[:, 1], "o", color="#0072B2", markersize=1.8, markeredgewidth=0, label="solutions of random matrices")
+    # The smallest ball, cut by the plane: a circle.
+    axis.plot(center[0] + radius * np.cos(angle), radius * np.sin(angle), "--", color="black", linewidth=1.1, label="smallest ball")
+    # The radius: a line from the center to the right.
+    axis.plot([center[0], center[0] + radius], [0, 0], color="#C44E00", linewidth=1.2, label="radius")
+    # The two extreme solutions.
+    axis.plot(*np.array(extreme)[:, :2].T, "D", color="black", markersize=4, label="two extreme solutions")
+    # The center, in front of everything.
+    axis.plot(center[0], 0, "s", color="#C44E00", markeredgecolor="white", markersize=6, label="center = best answer", zorder=5)
+    # The value of the radius, right of the ball and above the line's end.
+    axis.annotate(text, (center[0] + 0.88 * radius, 0), (1.17, 0.62), ha="right", va="bottom", color="#A34100", arrowprops=dict(arrowstyle="-", color="#A34100", linewidth=0.6, shrinkA=1, shrinkB=1))
+    # One unit has the same length in both directions, so that circles look round.
+    axis.set_aspect("equal")
+    # The limits of the axes.
+    axis.set(xlim=(-0.45, 1.2), ylim=(-0.75, 0.75))
+    # The marks on the axes.
+    axis.set(xticks=[-0.25, 0, 0.25, 0.5, 0.75, 1], yticks=[-0.5, -0.25, 0, 0.25, 0.5])
+    # The names of the horizontal axis.
+    axis.set_xlabel("first coordinate $x_1$")
     # The title of the plot.
-    axis.set_title(f"({letter}) {kind}", loc="left")
+    axis.set_title(title, loc="left")
 # The name of the vertical axis.
-axes[0].set_ylabel("error (% of $\\|x_A\\|$)")
-# One legend below all plots.
-figure.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False, columnspacing=1.2, handlelength=2.4)
+axes[0].set_ylabel("second coordinate $x_2$")
+# One legend below both plots.
+figure.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3, frameon=False, columnspacing=1.4, handlelength=1.8)
 # Leave room for the legend.
-figure.tight_layout(rect=(0, 0.09, 1, 1), w_pad=1.2)
+figure.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.2)
 # Save the figure for LaTeX.
 figure.savefig(root / "images" / "note_figure1.pdf")
 # Save the figure as a picture.
 figure.savefig(root / "images" / "note_figure1.png", dpi=300)
 # The end.
-print("saved images/note_figure1.pdf, images/note_figure1.png and data/note_figure1.csv")
+print("ALL CHECKS PASSED")

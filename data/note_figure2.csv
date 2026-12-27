@@ -1,0 +1,37 @@
+inputs,k,guarantee_any_percent,guarantee_symmetric_percent,real_error_center_any_percent,real_error_center_symmetric_percent
+Random inputs,1,3385.63,3385.58,195.564,195.497
+Random inputs,2,2546.55,2546.37,317.966,317.151
+Random inputs,3,1788.19,1787.79,438.292,437.683
+Random inputs,4,1367.28,1366.55,471.736,470.114
+Random inputs,5,886.808,885.655,439.67,437.28
+Random inputs,6,799.61,798.269,464.836,462.558
+Random inputs,7,560.809,558.588,422.25,419.63
+Random inputs,8,506.457,504.077,396.223,393.451
+Random inputs,9,410.712,407.824,354.81,351.345
+Random inputs,10,369.664,366.374,308.955,304.999
+Random inputs,11,308.206,304.152,282.47,278.166
+Random inputs,12,291.715,287.522,271.227,266.522
+Smooth inputs (sines),1,1841.84,1841.5,79.1239,70.8105
+Smooth inputs (sines),2,1117.88,1117.18,72.8478,61.1751
+Smooth inputs (sines),3,843.011,842.005,70.0991,56.7319
+Smooth inputs (sines),4,773.068,771.935,68.917,54.7669
+Smooth inputs (sines),5,100.05,86.9918,51.7288,15.3133
+Smooth inputs (sines),6,76.3249,58.0387,51.306,13.2817
+Smooth inputs (sines),7,63.3886,39.223,50.6475,9.32134
+Smooth inputs (sines),8,63.0898,38.7115,50.5892,8.88927
+Smooth inputs (sines),9,62.4793,37.4099,50.0721,3.10138
+Smooth inputs (sines),10,62.4547,37.2905,50.0117,1.248
+Smooth inputs (sines),11,62.4521,37.2222,50.0027,0.599038
+Smooth inputs (sines),12,62.4514,37.0577,50.0002,0.144435
+Krylov inputs (start from b),1,631.427,629.999,63.6258,46.3772
+Krylov inputs (start from b),2,272.813,268.71,54.8292,25.8013
+Krylov inputs (start from b),3,92.8244,78.5597,51.2362,12.9046
+Krylov inputs (start from b),4,68.2584,46.7525,50.8634,10.9526
+Krylov inputs (start from b),5,65.1039,41.7029,50.7582,10.2183
+Krylov inputs (start from b),6,63.2988,37.588,50.792,11.5192
+Krylov inputs (start from b),7,63.245,32.1804,50.9163,17.4379
+Krylov inputs (start from b),8,62.9233,11.9773,50.4932,6.17729
+Krylov inputs (start from b),9,62.5872,4.86028,50.1772,1.60494
+Krylov inputs (start from b),10,62.4561,0.867104,50.0194,0.804836
+Krylov inputs (start from b),11,62.4514,0.168918,50,0.0434313
+Krylov inputs (start from b),12,62.4514,0.0164007,50,0.0162018

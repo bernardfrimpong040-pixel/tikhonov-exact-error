@@ -286,7 +286,7 @@ check(f"on them our center keeps the promise (largest ratio {ours:.4f})", ours <
 # PART 5: numbers for the heat example
 # The title of this part.
 print("4. The heat example, 10 Krylov products")
-# The same random numbers as in figure_1.py, so the data are the same.
+# The same random numbers as in figure_2.py, so the data are the same.
 rng = np.random.default_rng(2026)
 # The number of grid points.
 n = 200

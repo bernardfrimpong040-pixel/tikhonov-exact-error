@@ -200,7 +200,7 @@ check("the largest radius is 8/15", np.isclose(radius(A, b, krylov(A, b, 1), 9 /
 # PART 6: the numbers for the heat example in the paper
 # The title of this part.
 print("5. The heat example, 10 Krylov products (absolute numbers)")
-# The same random numbers as in figure_1.py, so the data are the same.
+# The same random numbers as in figure_2.py, so the data are the same.
 rng = np.random.default_rng(2026)
 # The number of grid points.
 n = 200

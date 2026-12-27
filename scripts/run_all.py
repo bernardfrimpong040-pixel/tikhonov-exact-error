@@ -1,5 +1,5 @@
 """
-Runs all five scripts of the paper, saves what they print, and compares it with the expected output.
+Runs all six scripts of the paper, saves what they print, and compares it with the expected output.
 
 Run from the project folder:   python scripts/run_all.py       (less than a minute)
 """
@@ -24,7 +24,7 @@ out.mkdir(exist_ok=True)
 # Copy the settings of the computer and add one: print in the UTF-8 alphabet, so that Windows shows no strange letters.
 settings = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 # The names of the scripts, in the order of the paper.
-names = ["check_1_theorems", "check_2_errors_and_links", "check_3_comparison", "check_4_small_examples", "figure_1"]
+names = ["check_1_theorems", "check_2_errors_and_links", "check_3_comparison", "check_4_small_examples", "figure_1", "figure_2"]
 # The number of scripts that stopped with an error. None so far.
 failed = 0
 

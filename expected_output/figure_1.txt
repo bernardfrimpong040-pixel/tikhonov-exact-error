@@ -1,20 +1,11 @@
-Percent of the size of the Tikhonov solution. k = number of products.
-kind of inputs                 k   guarantee any   guarantee symmetric   real error of the symmetric center
-Random inputs                  1       3385.6           3385.58                 195.50
-Random inputs                  4       1367.3           1366.55                 470.11
-Random inputs                  8        506.5            504.08                 393.45
-Random inputs                 10        369.7            366.37                 305.00
-Random inputs                 12        291.7            287.52                 266.52
-Smooth inputs (sines)          1       1841.8           1841.50                  70.81
-Smooth inputs (sines)          4        773.1            771.93                  54.77
-Smooth inputs (sines)          8         63.1             38.71                   8.89
-Smooth inputs (sines)         10         62.5             37.29                   1.25
-Smooth inputs (sines)         12         62.5             37.06                   0.14
-Krylov inputs (start from b)   1        631.4            630.00                  46.38
-Krylov inputs (start from b)   4         68.3             46.75                  10.95
-Krylov inputs (start from b)   8         62.9             11.98                   6.18
-Krylov inputs (start from b)  10         62.5              0.87                   0.80
-Krylov inputs (start from b)  12         62.5              0.02                   0.02
-10 Krylov products, 100 data vectors: any matrix 61.9 to 62.9 (median 62.5); symmetric 0.08 to 1.67 (median 0.74)
-10 Krylov products, any matrix: 62.5 without a limit, 59.8 with the known limit |A| <= 1
-saved images/note_figure1.pdf, images/note_figure1.png and data/note_figure1.csv
+1. Any matrix with the product (1,0,0) -> (1,0,0)
+  PASS  all solutions are in the ellipsoid (largest value 0.3750, limit 0.3750)
+  PASS  all solutions are in the ball (largest distance 0.6121, radius 0.6124)
+  PASS  every tested point of the ellipsoid is a solution of a matrix that we can write down
+  PASS  two matrices have solutions at opposite points of the ball: (1/4, +-sqrt(6)/4, 0)
+2. Symmetric matrices with the same product
+  PASS  the first coordinate of every solution is 1/2
+  PASS  all solutions are in the ball (largest distance 0.5000, radius 0.5000)
+  PASS  diag(1,1,0) and diag(1,-1,0) have solutions at opposite points: (1/2, +-1/2, 0)
+  the symmetric radius is 18.4 percent smaller
+ALL CHECKS PASSED

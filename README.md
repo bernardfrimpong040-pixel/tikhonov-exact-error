@@ -2,7 +2,7 @@
 
 Python code for the paper of the same name by Bernard Frimpong (Akron, Ohio, USA; [ORCID 0009-0006-2214-252X](https://orcid.org/0009-0006-2214-252X)).
 
-A matrix `A` is known only through a few products `Y = A X`. The paper gives the smallest ball that contains the Tikhonov solutions of all matrices with the same products. The scripts test its statements on random problems and draw Figure 1. Such tests do not replace the proofs in the paper.
+A matrix `A` is known only through a few products `Y = A X`. The paper gives the smallest ball that contains the Tikhonov solutions of all matrices with the same products. The scripts test its statements on random problems and draw Figures 1 and 2. Such tests do not replace the proofs in the paper.
 
 ## Run everything
 
@@ -21,7 +21,8 @@ This takes less than a minute on most computers. It saves what the scripts print
 | `scripts/check_2_errors_and_links.py` | Products with errors, links to older Krylov formulas, Proposition 2 |
 | `scripts/check_3_comparison.py` | Proposition 2: the comparison with the best deterministic method |
 | `scripts/check_4_small_examples.py` | Two small examples |
-| `scripts/figure_1.py` | The heat conduction example and Figure 1 (writes to `images/` and `data/`) |
+| `scripts/figure_1.py` | The small example of the introduction and Figure 1 (writes to `images/` and `data/`) |
+| `scripts/figure_2.py` | The heat conduction example and Figure 2 (writes to `images/` and `data/`) |
 | `scripts/run_all.py` | Runs all of the above |
 
 Every line of code has its explanation in a comment above it. The random numbers have fixed seeds.
