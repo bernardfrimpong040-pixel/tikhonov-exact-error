@@ -1,0 +1,21 @@
+1. Theorem 1, any matrix (3,000 random problems)
+  PASS  the radius is the smallest residual with real coefficients / (2 sqrt(a))
+  PASS  every consistent matrix gives a point in the ball (largest ratio 0.9999)
+  PASS  the two extreme matrices reach opposite ends
+2. Theorem 2, symmetric matrix (3,000 random problems, also with 2k >= n)
+  PASS  the radius is the smallest residual with complex coefficients / (2 sqrt(a))
+  PASS  every symmetric consistent matrix gives a point in the ball (largest ratio 1.0000)
+  PASS  two symmetric matrices come as close as we like to opposite ends (smallest ratio 1.000000)
+  PASS  gain: R1^2 - R2^2 = b^T X G^(-1) X^T b / 4
+3. Corollary for Krylov products (1,000 random problems)
+  PASS  the radius needs only the small matrix T and the next number beta
+4. Theorem 3, a known limit |A| <= M (3,000 random problems)
+  PASS  every allowed matrix gives a point in the ball (largest ratio 0.9997)
+  PASS  the two extreme matrices respect M and reach opposite ends
+  PASS  the rule says correctly when M helps (it helped in 1081 of 3000)
+5. Proposition, products with errors of size eps (3,000 random problems each)
+  PASS  any matrix: the larger radius is safe (largest ratio 0.9969); the plain one failed 37 times
+  PASS  symmetric: the larger radius is safe (largest ratio 0.9986); the plain one failed 51 times
+6. By hand: one product (1,0,0) -> (1,0,0), b = (1,1,0), alpha = 1
+  PASS  centers (1/4,0,0) and (1/2,0,0), radii sqrt(6)/4 and 1/2
+ALL CHECKS PASSED

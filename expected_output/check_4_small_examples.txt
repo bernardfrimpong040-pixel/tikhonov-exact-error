@@ -1,0 +1,9 @@
+1. Matrices (1, t) with |t| <= sqrt(3), b = 1, alpha = 1
+  PASS  the answers are (1, t) / (2 + t^2)
+  PASS  all answers lie in the ball around (1/4, 0) with radius 1/(2 sqrt(2)) = 0.3536
+  PASS  the answers for t = -sqrt(2) and sqrt(2) are opposite points
+  PASS  the answer of the center matrix, [0.5 0. ], has a larger worst error: 0.4583
+2. For ONE fixed matrix there is always a method without error
+  PASS  the method that only knows the answer for B has error 0 for B
+  PASS  but for the matrix -B its error is twice the size of the answer
+ALL CHECKS PASSED

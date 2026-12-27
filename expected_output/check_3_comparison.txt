@@ -1,0 +1,12 @@
+1. The best polynomial for t/(t^2 + sigma^2): Rivlin (1962), Example 2
+  PASS  Rivlin's printed error is exactly our delta
+  PASS  his polynomial has this error
+2. Part (a): the largest radius over all symmetric A with |A| <= 1 is Lambda_k (n = k + 2)
+  PASS  for the special matrix the radius is equal to Lambda_k
+3. Part (b): the hard matrices for even and odd k (n = 2k + 3)
+  PASS  no polynomial method with k products has a smaller error than E_k
+4. By hand: alpha = 9/16, rho = 2, one product
+  PASS  the largest radius is 8/15
+5. The heat example, 10 Krylov products (absolute numbers)
+  Lambda_10 = 189.02, R_sym = 0.0468, |x_A| = 5.397
+ALL CHECKS PASSED

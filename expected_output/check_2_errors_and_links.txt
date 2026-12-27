@@ -1,0 +1,21 @@
+1. Products with errors: the constant 2/sqrt(3) (5,000 random problems)
+  PASS  the repaired error is at most 2/sqrt(3) = 1.1547 times eps (largest 1.1545)
+  PASS  the new guarantee is safe (largest ratio 0.9992)
+  PASS  in the example the constant 2/sqrt(3) is reached
+2. Links to older formulas (2,000 random problems)
+  PASS  the center is the average of the real parts of Freund's two answers
+  PASS  the shifted solution has exactly the distance |g|/(2 sqrt(a)) from X y - i g/(2 sqrt(a))
+  PASS  R_sym^2 = (radius of the Weyl circle) / (2 sqrt(a))
+  PASS  if X and Y fill the space the eigenvalue factor is needed (exact radius 0.2500, short formula 0.3536)
+3. Proposition 2: symmetric A with |A| <= M
+  PASS  the polynomial of the proof is at most 1 on the interval (largest 1.000000)
+  PASS  its value at -i sigma is (rho^k + rho^(k-2)) / 2
+  PASS  the radius is never larger than the promise (largest ratio 0.9989)
+  PASS  for the hard matrices the smallest possible error is the promise / sqrt(1 + a/M^2)
+  PASS  on them our center keeps the promise (largest ratio 0.9951)
+4. The heat example, 10 Krylov products
+  guarantee 0.87 percent of |x_A|, real error 0.80 percent
+  limit R / (|c| - R) that needs only the products: 0.87 percent
+  promise of Proposition 2 before any product: 3502 percent; rho = 1.0100, sqrt(1 + a/M^2) = 1.000050
+  12 sines: part of b outside their span / |noise|: from the exact data 0.0004, from the noise 0.9677
+ALL CHECKS PASSED

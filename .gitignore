@@ -1,0 +1,7 @@
+# The unpublished paper stays on this computer
+papers/
+# Your own runs
+my_output/
+# Packed copies and temporary files
+*.zip
+__pycache__/
