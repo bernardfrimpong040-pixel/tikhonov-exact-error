@@ -170,10 +170,10 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.labelsi
 figure, axes = plt.subplots(1, 2, figsize=(5.4, 3.25), sharex=True, sharey=True)
 # Angles for circles and ellipses.
 angle = np.linspace(0, 2 * np.pi, 400)
-# The set of all solutions in plot (a): a filled ellipse with the half-axes sqrt(3)/4 and sqrt(6)/4.
-axes[0].fill(0.25 + np.sqrt(3) / 4 * np.cos(angle), radius_any * np.sin(angle), facecolor="#CFE3F1", edgecolor="#0072B2", linewidth=1, label="all solutions")
+# The closure of the set of solutions (all solutions and their limits) in plot (a): a filled ellipse with the half-axes sqrt(3)/4 and sqrt(6)/4.
+axes[0].fill(0.25 + np.sqrt(3) / 4 * np.cos(angle), radius_any * np.sin(angle), facecolor="#CFE3F1", edgecolor="#0072B2", linewidth=1, label="closure of solution set")
 # The set of all solutions in plot (b): seen from the side, the disk is a line.
-axes[1].plot([0.5, 0.5], [-0.5, 0.5], color="#8FBFDD", linewidth=5, solid_capstyle="butt", label="all solutions")
+axes[1].plot([0.5, 0.5], [-0.5, 0.5], color="#8FBFDD", linewidth=5, solid_capstyle="butt", label="closure of solution set")
 # What differs between the plots: axis, points, center, radius, extreme points, title, text for the radius.
 plots = [(axes[0], points_any, center_any, radius_any, extreme_any, "(a) Any matrix", r"$R_{\rm gen}=\sqrt{6}/4$"),
          (axes[1], points_sym, center_sym, radius_sym, extreme_sym, "(b) Symmetric matrices", r"$R_{\rm sym}=1/2$")]
