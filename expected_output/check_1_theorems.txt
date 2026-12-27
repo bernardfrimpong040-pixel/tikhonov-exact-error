@@ -13,9 +13,9 @@
   PASS  every allowed matrix gives a point in the ball (largest ratio 0.9997)
   PASS  the two extreme matrices respect M and reach opposite ends
   PASS  the rule says correctly when M helps (it helped in 1081 of 3000)
-5. Proposition, products with errors of size eps (3,000 random problems each)
-  PASS  any matrix: the larger radius is safe (largest ratio 0.9969); the plain one failed 37 times
-  PASS  symmetric: the larger radius is safe (largest ratio 0.9986); the plain one failed 51 times
+5. Proposition 1, products with errors of size eps (3,000 random problems each)
+  PASS  any matrix: the larger radius is safe (largest ratio 0.9975); the plain one failed 37 times
+  PASS  symmetric: the larger radius is safe (largest ratio 0.9988); the plain one failed 51 times
 6. By hand: one product (1,0,0) -> (1,0,0), b = (1,1,0), alpha = 1
   PASS  centers (1/4,0,0) and (1/2,0,0), radii sqrt(6)/4 and 1/2
 ALL CHECKS PASSED

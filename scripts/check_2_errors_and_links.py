@@ -87,32 +87,24 @@ def repair(X, Y):
 print("1. Products with errors: the constant 2/sqrt(3) (5,000 random problems)")
 # The constant.
 constant = 2 / np.sqrt(3)
-# The largest size of the repaired error, and the largest (distance / guarantee).
-largest, ratio = 0.0, 0.0
+# The largest size of the repaired error.
+largest = 0.0
 # 5,000 random problems.
 for _ in range(5000):
     # The size, and fewer products than columns.
     n = rng.integers(3, 9)
     # The number of products.
     k = rng.integers(1, n)
-    # A random alpha, and a random size eps of the error.
-    a, eps = 10 ** rng.uniform(-2, 1), 10 ** rng.uniform(-4, 0)
+    # A random size eps of the error.
+    eps = 10 ** rng.uniform(-4, 0)
     # Inputs with columns of length 1 at right angles.
     X = np.linalg.qr(rng.normal(size=(n, k)))[0]
     # An error matrix with orthonormal columns, times eps. Its size is exactly eps.
     E = eps * np.linalg.qr(rng.normal(size=(n, k)))[0]
     # The repaired error, compared with eps.
     largest = max(largest, norm(repair(X, E), 2) / eps)
-    # A random symmetric matrix and random data.
-    A, b = random_symmetric(n), rng.normal(size=n)
-    # The ball from the repaired products.
-    c, R = symmetric_ball(X, repair(X, A @ X + E), b, a)
-    # The real distance divided by the new guarantee.
-    ratio = max(ratio, norm(tikhonov(A, b, a) - c) / (R + constant * eps * norm(b) / a))
 # The verdict for the error.
 check(f"the repaired error is at most 2/sqrt(3) = {constant:.4f} times eps (largest {largest:.4f})", largest <= constant + 1e-9)
-# The verdict for the guarantee.
-check(f"the new guarantee is safe (largest ratio {ratio:.4f})", ratio <= 1)
 # An example: two inputs e1 and e2, and an error matrix of size 1.
 X, E = np.eye(3)[:, :2], np.array([[0, 1], [1 / 3, 0], [2 * np.sqrt(2) / 3, 0]])
 # Its repaired error has exactly the size 2/sqrt(3).

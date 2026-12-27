@@ -350,7 +350,7 @@ check(f"the rule says correctly when M helps (it helped in {helped} of 3000)", r
 
 # PART 6: products with errors
 # The title of this part.
-print("5. Proposition, products with errors of size eps (3,000 random problems each)")
+print("5. Proposition 1, products with errors of size eps (3,000 random problems each)")
 # The largest (distance / guarantee), without and with symmetry, and how often the plain radius fails.
 ratio, fails = [0.0, 0.0], [0, 0]
 # 3,000 random problems.
@@ -381,8 +381,10 @@ for _ in range(3000):
         c, R = (general_ball, symmetric_ball)[case](X, Y, b, a)
         # The real distance.
         distance = norm(tikhonov(matrix, b, a) - c)
-        # The guarantee: add eps |b| / a, or 2/sqrt(3) times that in the symmetric case.
-        ratio[case] = max(ratio[case], distance / (R + [1, 2 / np.sqrt(3)][case] * eps * norm(b) / a))
+        # The radius of Theorem 1 for these products. The added term contains it, also in the symmetric case.
+        R_gen = general_ball(X, Y, b, a)[1]
+        # Proposition 1: add 2 eps / sqrt(a) times R_gen, or 2/sqrt(3) times that in the symmetric case.
+        ratio[case] = max(ratio[case], distance / (R + [1, 2 / np.sqrt(3)][case] * 2 * eps / np.sqrt(a) * R_gen))
         # Did the plain radius fail?
         fails[case] += distance > R
 # The verdicts.

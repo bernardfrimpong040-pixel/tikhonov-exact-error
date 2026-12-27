@@ -1,6 +1,5 @@
 1. Products with errors: the constant 2/sqrt(3) (5,000 random problems)
-  PASS  the repaired error is at most 2/sqrt(3) = 1.1547 times eps (largest 1.1545)
-  PASS  the new guarantee is safe (largest ratio 0.9992)
+  PASS  the repaired error is at most 2/sqrt(3) = 1.1547 times eps (largest 1.1546)
   PASS  in the example the constant 2/sqrt(3) is reached
 2. Links to older formulas (2,000 random problems)
   PASS  the center is the average of the real parts of Freund's two answers
@@ -10,7 +9,7 @@
 3. Proposition 2: symmetric A with |A| <= M
   PASS  the polynomial of the proof is at most 1 on the interval (largest 1.000000)
   PASS  its value at -i sigma is (rho^k + rho^(k-2)) / 2
-  PASS  the radius is never larger than the promise (largest ratio 0.9989)
+  PASS  the radius is never larger than the promise (largest ratio 0.9996)
   PASS  for the hard matrices the smallest possible error is the promise / sqrt(1 + a/M^2)
   PASS  on them our center keeps the promise (largest ratio 0.9951)
 4. The heat example, 10 Krylov products
